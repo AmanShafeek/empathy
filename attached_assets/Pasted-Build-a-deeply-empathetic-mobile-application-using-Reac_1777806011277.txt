@@ -1,0 +1,234 @@
+Build a deeply empathetic mobile application using React Native (Expo) called **“Aftercare”**, designed specifically for family caregivers of patients with serious or chronic illnesses.
+
+---
+
+## 🧠 Core Concept
+
+Aftercare supports the **invisible second patient** — the caregiver.
+
+When someone is diagnosed (cancer, diabetes, chronic illness), their family experiences:
+
+* Emotional shock
+* Confusion
+* Burnout
+* Financial stress
+
+Aftercare provides:
+👉 Guidance, structure, and emotional support
+
+This is NOT a health tracker.
+
+This is:
+👉 “A companion for the people holding everything together”
+
+---
+
+## 🧱 Tech Stack
+
+Frontend:
+
+* React Native (Expo)
+* React Navigation
+* Zustand
+
+Backend:
+
+* Node.js / FastAPI
+* PostgreSQL
+
+AI:
+
+* OpenAI / healthcare-safe LLM
+* Emotion detection
+
+Integrations:
+
+* Calendar
+* Health systems (FHIR APIs optional)
+
+---
+
+## 📱 Core Features
+
+### 1. Onboarding (🔥 CRITICAL EXPERIENCE)
+
+* Ask:
+
+  * What diagnosis? (Cancer, Diabetes, etc.)
+  * Who are you? (Spouse, child, parent)
+  * Stage (new diagnosis / ongoing / recovery)
+
+* App creates:
+  👉 Personalized caregiver journey
+
+---
+
+### 2. Guided Conversation System (🔥 CORE)
+
+* Daily prompts:
+
+  * “What are you feeling today?”
+  * “Have you talked about finances yet?”
+  * “Do you need help asking difficult questions?”
+
+* Provides:
+
+  * Scripts for tough conversations
+  * Emotional guidance
+
+---
+
+### 3. Caregiver Burnout Tracker (🔥 DIFFERENTIATOR)
+
+Track:
+
+* Sleep
+* Stress
+* Mood
+* Energy
+
+Show:
+
+* Burnout risk score
+* Alerts:
+  👉 “You need a break”
+
+---
+
+### 4. Care Plan Dashboard
+
+* Appointments
+* Medications
+* Tasks
+
+But simplified for caregivers:
+👉 “What YOU need to do today”
+
+---
+
+### 5. Financial Planning Layer (🔥 HUGE VALUE)
+
+* Estimate:
+
+  * Treatment costs
+  * Monthly expenses
+
+* Provide:
+
+  * Insurance guidance
+  * Financial checklists
+
+---
+
+### 6. AI Companion (Empathy-first)
+
+Chat interface:
+
+* “I feel overwhelmed”
+* “I don’t know what to do”
+
+AI responds:
+
+* Emotionally supportive
+* Practical next steps
+
+---
+
+### 7. Family Coordination
+
+* Multiple family members join
+* Assign:
+
+  * Tasks
+  * Responsibilities
+
+---
+
+### 8. Micro Support Moments (🔥 RETENTION)
+
+Push notifications:
+
+* “Drink water”
+* “Take 5 minutes for yourself”
+* “You’re doing enough today”
+
+---
+
+### 9. Resource Hub
+
+* Verified content:
+
+  * Illness guides
+  * Caregiving tips
+  * Mental health support
+
+---
+
+## 🧭 Navigation
+
+Bottom Tabs:
+
+* Today
+* Care Plan
+* Support
+* Insights
+* Profile
+
+---
+
+## 🎨 UI/UX
+
+* Soft, calming colors
+* Minimal text
+* Emotion-first design
+* Gentle animations
+
+---
+
+## ⚙️ Backend APIs
+
+POST /onboarding
+GET /daily-plan
+POST /mood
+GET /burnout-score
+POST /chat
+
+---
+
+## 🔐 Privacy & Compliance
+
+* HIPAA/GDPR-aware design
+* Secure data storage
+* Consent-based sharing
+
+---
+
+## 🚀 Advanced Features
+
+* Insurance integration (B2B model)
+* Employer caregiver programs
+* Telehealth support
+* Crisis alerts
+
+---
+
+## 📦 Deliverables
+
+* Fully working mobile app
+* AI support system
+* Burnout tracking
+* Family coordination features
+
+---
+
+## 💡 Goal
+
+This should feel like:
+
+👉 “Calm + Headspace + Caregiver Assistant”
+
+A product users:
+
+* Trust emotionally
+* Depend on daily
+* Recommend to others in crisis
