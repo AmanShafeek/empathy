@@ -17,6 +17,8 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { AppProvider, useApp } from "@/context/AppContext";
 import { BurnoutProvider } from "@/context/BurnoutContext";
+import { SecurityProvider, useSecurity } from "@/context/SecurityContext";
+import LockScreen from "@/app/lock";
 
 if (process.env.EXPO_PUBLIC_DOMAIN) {
   setBaseUrl(`https://${process.env.EXPO_PUBLIC_DOMAIN}`);
@@ -28,11 +30,12 @@ const queryClient = new QueryClient();
 
 function RootLayoutNav() {
   const { isLoading, isOnboarded } = useApp();
+  const { isLocked, isPinEnabled, isSecurityLoading } = useSecurity();
   const router = useRouter();
   const segments = useSegments();
 
   useEffect(() => {
-    if (isLoading) return;
+    if (isLoading || isSecurityLoading) return;
 
     const inOnboarding = segments[0] === "onboarding";
 
@@ -41,9 +44,14 @@ function RootLayoutNav() {
     } else if (isOnboarded && inOnboarding) {
       router.replace("/(tabs)");
     }
-  }, [isLoading, isOnboarded, segments]);
+  }, [isLoading, isSecurityLoading, isOnboarded, segments]);
 
-  if (isLoading) return null;
+  if (isLoading || isSecurityLoading) return null;
+
+  // Show lock screen over everything when locked
+  if (isPinEnabled && isLocked) {
+    return <LockScreen />;
+  }
 
   return (
     <Stack screenOptions={{ headerShown: false }}>
@@ -77,7 +85,9 @@ export default function RootLayout() {
             <KeyboardProvider>
               <AppProvider>
                 <BurnoutProvider>
-                  <RootLayoutNav />
+                  <SecurityProvider>
+                    <RootLayoutNav />
+                  </SecurityProvider>
                 </BurnoutProvider>
               </AppProvider>
             </KeyboardProvider>
