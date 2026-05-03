@@ -1,6 +1,7 @@
 import { Feather, Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import { fetch } from "expo/fetch";
+import { LinearGradient } from "expo-linear-gradient";
 import React, { useRef, useState } from "react";
 import {
   ActivityIndicator,
@@ -31,10 +32,10 @@ function generateUniqueId(): string {
 }
 
 const QUICK_PROMPTS = [
-  "I feel overwhelmed right now",
+  "I feel completely overwhelmed",
   "I don't know how to ask for help",
-  "I'm exhausted and don't know what to do",
-  "How do I talk about finances with the family?",
+  "I'm exhausted and running on empty",
+  "Help me talk to a difficult family member",
   "I need someone to tell me I'm doing okay",
 ];
 
@@ -43,33 +44,35 @@ function TypingIndicator({ colors }: { colors: ReturnType<typeof useColors> }) {
     <View
       style={{
         flexDirection: "row",
-        alignItems: "center",
-        paddingHorizontal: 20,
-        paddingVertical: 8,
-        gap: 6,
+        alignItems: "flex-end",
+        paddingHorizontal: 16,
+        paddingVertical: 6,
+        gap: 8,
       }}
     >
       <View
         style={{
-          width: 36,
-          height: 36,
-          borderRadius: 18,
-          backgroundColor: colors.primary + "20",
+          width: 34,
+          height: 34,
+          borderRadius: 17,
+          backgroundColor: colors.primaryLight,
           alignItems: "center",
           justifyContent: "center",
         }}
       >
-        <Ionicons name="leaf-outline" size={16} color={colors.primary} />
+        <Ionicons name="leaf" size={14} color={colors.primary} />
       </View>
       <View
         style={{
           backgroundColor: colors.card,
-          borderRadius: 16,
+          borderRadius: 18,
           borderBottomLeftRadius: 4,
           paddingHorizontal: 16,
           paddingVertical: 12,
+          borderWidth: 1,
+          borderColor: colors.border,
           flexDirection: "row",
-          gap: 4,
+          gap: 5,
           alignItems: "center",
         }}
       >
@@ -77,11 +80,11 @@ function TypingIndicator({ colors }: { colors: ReturnType<typeof useColors> }) {
           <View
             key={i}
             style={{
-              width: 6,
-              height: 6,
-              borderRadius: 3,
-              backgroundColor: colors.mutedForeground,
-              opacity: 0.5 + i * 0.2,
+              width: 7,
+              height: 7,
+              borderRadius: 3.5,
+              backgroundColor: colors.primary,
+              opacity: 0.4 + i * 0.3,
             }}
           />
         ))}
@@ -103,7 +106,7 @@ function MessageBubble({
       style={{
         flexDirection: isUser ? "row-reverse" : "row",
         alignItems: "flex-end",
-        paddingHorizontal: 16,
+        paddingHorizontal: 14,
         paddingVertical: 4,
         gap: 8,
       }}
@@ -111,40 +114,58 @@ function MessageBubble({
       {!isUser && (
         <View
           style={{
-            width: 32,
-            height: 32,
-            borderRadius: 16,
-            backgroundColor: colors.primary + "20",
+            width: 34,
+            height: 34,
+            borderRadius: 17,
+            backgroundColor: colors.primaryLight,
             alignItems: "center",
             justifyContent: "center",
-            marginBottom: 4,
+            marginBottom: 2,
           }}
         >
-          <Ionicons name="leaf-outline" size={14} color={colors.primary} />
+          <Ionicons name="leaf" size={14} color={colors.primary} />
         </View>
       )}
-      <View
-        style={{
-          maxWidth: "78%",
-          backgroundColor: isUser ? colors.primary : colors.card,
-          borderRadius: 18,
-          borderBottomRightRadius: isUser ? 4 : 18,
-          borderBottomLeftRadius: isUser ? 18 : 4,
-          paddingHorizontal: 16,
-          paddingVertical: 12,
-          borderWidth: isUser ? 0 : 1,
-          borderColor: colors.border,
-        }}
-      >
-        <Text
-          style={{
-            fontSize: 15,
-            lineHeight: 22,
-            color: isUser ? "#FFFFFF" : colors.foreground,
-          }}
-        >
-          {message.content}
-        </Text>
+      <View style={{ maxWidth: "76%" }}>
+        {isUser ? (
+          <LinearGradient
+            colors={[colors.primary, "#3A6650"]}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={{
+              borderRadius: 20,
+              borderBottomRightRadius: 4,
+              paddingHorizontal: 16,
+              paddingVertical: 12,
+            }}
+          >
+            <Text style={{ fontSize: 15, lineHeight: 22, color: "#FFFFFF" }}>
+              {message.content}
+            </Text>
+          </LinearGradient>
+        ) : (
+          <View
+            style={{
+              backgroundColor: colors.card,
+              borderRadius: 20,
+              borderBottomLeftRadius: 4,
+              paddingHorizontal: 16,
+              paddingVertical: 12,
+              borderWidth: 1,
+              borderColor: colors.border,
+            }}
+          >
+            <Text
+              style={{
+                fontSize: 15,
+                lineHeight: 23,
+                color: colors.foreground,
+              }}
+            >
+              {message.content}
+            </Text>
+          </View>
+        )}
       </View>
     </View>
   );
@@ -160,7 +181,7 @@ export default function SupportScreen() {
   const [isStreaming, setIsStreaming] = useState(false);
   const [showTyping, setShowTyping] = useState(false);
 
-  const topPad = Platform.OS === "web" ? 67 : insets.top;
+  const topPad = Platform.OS === "web" ? 0 : insets.top;
   const bottomPad = Platform.OS === "web" ? 34 : insets.bottom;
 
   async function handleSend(text: string) {
@@ -234,23 +255,14 @@ export default function SupportScreen() {
                 setShowTyping(false);
                 setMessages((prev) => [
                   ...prev,
-                  {
-                    id: generateUniqueId(),
-                    role: "assistant",
-                    content: fullContent,
-                  },
+                  { id: generateUniqueId(), role: "assistant", content: fullContent },
                 ]);
                 assistantAdded = true;
               } else {
                 setMessages((prev) => {
                   const updated = [...prev];
                   const last = updated[updated.length - 1];
-                  if (last) {
-                    updated[updated.length - 1] = {
-                      ...last,
-                      content: fullContent,
-                    };
-                  }
+                  if (last) updated[updated.length - 1] = { ...last, content: fullContent };
                   return updated;
                 });
               }
@@ -265,8 +277,7 @@ export default function SupportScreen() {
         {
           id: generateUniqueId(),
           role: "assistant",
-          content:
-            "I'm having trouble connecting right now. Please try again in a moment.",
+          content: "I'm having trouble connecting right now. Please try again in a moment.",
         },
       ]);
     } finally {
@@ -277,117 +288,46 @@ export default function SupportScreen() {
 
   const reversedMessages = [...messages].reverse();
 
-  const styles = StyleSheet.create({
-    container: { flex: 1, backgroundColor: colors.background },
-    header: {
-      paddingTop: topPad + 12,
-      paddingHorizontal: 20,
-      paddingBottom: 12,
-      borderBottomWidth: 1,
-      borderBottomColor: colors.border,
-      backgroundColor: colors.background,
-    },
-    headerTitle: {
-      fontSize: 18,
-      fontWeight: "700" as const,
-      color: colors.foreground,
-    },
-    headerSubtitle: {
-      fontSize: 13,
-      color: colors.mutedForeground,
-      marginTop: 2,
-    },
-    emptyContainer: {
-      flex: 1,
-      alignItems: "center",
-      justifyContent: "center",
-      paddingHorizontal: 32,
-      gap: 8,
-    },
-    emptyTitle: {
-      fontSize: 20,
-      fontWeight: "700" as const,
-      color: colors.foreground,
-      textAlign: "center" as const,
-      marginTop: 16,
-    },
-    emptySubtitle: {
-      fontSize: 14,
-      color: colors.mutedForeground,
-      textAlign: "center" as const,
-      lineHeight: 21,
-    },
-    promptsRow: {
-      marginTop: 24,
-      gap: 8,
-      width: "100%",
-    },
-    promptChip: {
-      borderRadius: 20,
-      paddingHorizontal: 16,
-      paddingVertical: 10,
-      borderWidth: 1,
-    },
-    promptText: {
-      fontSize: 14,
-    },
-    inputContainer: {
-      flexDirection: "row",
-      alignItems: "flex-end",
-      paddingHorizontal: 16,
-      paddingVertical: 10,
-      paddingBottom: bottomPad + 10,
-      borderTopWidth: 1,
-      borderTopColor: colors.border,
-      backgroundColor: colors.background,
-      gap: 10,
-    },
-    input: {
-      flex: 1,
-      minHeight: 44,
-      maxHeight: 120,
-      borderRadius: 22,
-      paddingHorizontal: 16,
-      paddingVertical: 10,
-      fontSize: 15,
-      backgroundColor: colors.card,
-      borderWidth: 1,
-      borderColor: colors.border,
-      color: colors.foreground,
-    },
-    sendBtn: {
-      width: 44,
-      height: 44,
-      borderRadius: 22,
-      alignItems: "center",
-      justifyContent: "center",
-    },
-  });
-
   return (
-    <View style={styles.container}>
-      <View style={styles.header}>
-        <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+    <View style={{ flex: 1, backgroundColor: colors.background }}>
+      {/* Header */}
+      <LinearGradient
+        colors={[colors.primary, "#3A6650"]}
+        style={{
+          paddingTop: topPad + (Platform.OS === "web" ? 16 : 16),
+          paddingBottom: 20,
+          paddingHorizontal: 20,
+        }}
+      >
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
           <View
             style={{
-              width: 38,
-              height: 38,
-              borderRadius: 19,
-              backgroundColor: colors.primary + "20",
+              width: 42,
+              height: 42,
+              borderRadius: 21,
+              backgroundColor: "rgba(255,255,255,0.2)",
               alignItems: "center",
               justifyContent: "center",
             }}
           >
-            <Ionicons name="leaf-outline" size={18} color={colors.primary} />
+            <Ionicons name="leaf" size={20} color="#FFFFFF" />
           </View>
           <View>
-            <Text style={styles.headerTitle}>Aftercare Companion</Text>
-            <Text style={styles.headerSubtitle}>
-              Here to listen, any time
+            <Text
+              style={{
+                fontSize: 17,
+                fontWeight: "800",
+                color: "#FFFFFF",
+              }}
+            >
+              Aftercare Companion
+            </Text>
+            <Text style={{ fontSize: 12, color: "rgba(255,255,255,0.75)", marginTop: 1 }}>
+              Here to listen, always
             </Text>
           </View>
         </View>
-      </View>
+      </LinearGradient>
 
       <KeyboardAvoidingView
         style={{ flex: 1 }}
@@ -395,40 +335,84 @@ export default function SupportScreen() {
         keyboardVerticalOffset={0}
       >
         {messages.length === 0 && !showTyping ? (
-          <View style={styles.emptyContainer}>
-            <Ionicons
-              name="chatbubbles-outline"
-              size={52}
-              color={colors.primary}
-            />
-            <Text style={styles.emptyTitle}>
+          /* Empty state */
+          <View
+            style={{
+              flex: 1,
+              alignItems: "center",
+              justifyContent: "center",
+              paddingHorizontal: 28,
+            }}
+          >
+            <View
+              style={{
+                width: 80,
+                height: 80,
+                borderRadius: 40,
+                backgroundColor: colors.primaryLight,
+                alignItems: "center",
+                justifyContent: "center",
+                marginBottom: 16,
+              }}
+            >
+              <Ionicons name="leaf" size={36} color={colors.primary} />
+            </View>
+            <Text
+              style={{
+                fontSize: 22,
+                fontWeight: "800",
+                color: colors.foreground,
+                textAlign: "center",
+                marginBottom: 8,
+              }}
+            >
               How are you doing,{"\n"}
               {profile?.name ?? "there"}?
             </Text>
-            <Text style={styles.emptySubtitle}>
-              Whatever you're carrying right now — you can share it here.
+            <Text
+              style={{
+                fontSize: 14,
+                color: colors.mutedForeground,
+                textAlign: "center",
+                lineHeight: 22,
+                marginBottom: 28,
+              }}
+            >
+              Whatever you're carrying right now —{"\n"}you can share it here. No judgment.
             </Text>
-            <View style={styles.promptsRow}>
+
+            <View style={{ width: "100%", gap: 8 }}>
               {QUICK_PROMPTS.map((prompt) => (
                 <Pressable
                   key={prompt}
-                  style={[
-                    styles.promptChip,
-                    {
-                      borderColor: colors.primary + "50",
-                      backgroundColor: colors.primary + "10",
-                    },
-                  ]}
                   onPress={() => {
                     Haptics.selectionAsync();
                     handleSend(prompt);
                   }}
+                  style={{
+                    borderRadius: 12,
+                    paddingHorizontal: 16,
+                    paddingVertical: 13,
+                    borderWidth: 1.5,
+                    borderColor: colors.primary + "40",
+                    backgroundColor: colors.primaryLight,
+                    flexDirection: "row",
+                    alignItems: "center",
+                    gap: 10,
+                  }}
                 >
+                  <Feather name="message-circle" size={15} color={colors.primary} />
                   <Text
-                    style={[styles.promptText, { color: colors.foreground }]}
+                    style={{
+                      flex: 1,
+                      fontSize: 14,
+                      color: colors.foreground,
+                      fontWeight: "500",
+                    }}
                   >
                     {prompt}
                   </Text>
+                  <Feather name="arrow-right" size={14} color={colors.primary} />
                 </Pressable>
               ))}
             </View>
@@ -437,23 +421,44 @@ export default function SupportScreen() {
           <FlatList
             data={reversedMessages}
             keyExtractor={(item) => item.id}
-            renderItem={({ item }) => (
-              <MessageBubble message={item} colors={colors} />
-            )}
+            renderItem={({ item }) => <MessageBubble message={item} colors={colors} />}
             inverted={!!messages.length}
-            ListHeaderComponent={
-              showTyping ? <TypingIndicator colors={colors} /> : null
-            }
+            ListHeaderComponent={showTyping ? <TypingIndicator colors={colors} /> : null}
             keyboardDismissMode="interactive"
             keyboardShouldPersistTaps="handled"
             contentContainerStyle={{ paddingVertical: 12 }}
           />
         )}
 
-        <View style={styles.inputContainer}>
+        {/* Input row */}
+        <View
+          style={{
+            flexDirection: "row",
+            alignItems: "flex-end",
+            paddingHorizontal: 14,
+            paddingVertical: 10,
+            paddingBottom: bottomPad + 10,
+            borderTopWidth: 1,
+            borderTopColor: colors.border,
+            backgroundColor: colors.background,
+            gap: 10,
+          }}
+        >
           <TextInput
             ref={inputRef}
-            style={styles.input}
+            style={{
+              flex: 1,
+              minHeight: 44,
+              maxHeight: 120,
+              borderRadius: 22,
+              paddingHorizontal: 16,
+              paddingVertical: 11,
+              fontSize: 15,
+              backgroundColor: colors.card,
+              borderWidth: 1.5,
+              borderColor: inputText ? colors.primary + "80" : colors.border,
+              color: colors.foreground,
+            }}
             placeholder="Share how you're feeling..."
             placeholderTextColor={colors.mutedForeground}
             value={inputText}
@@ -466,30 +471,36 @@ export default function SupportScreen() {
             }}
           />
           <Pressable
-            style={[
-              styles.sendBtn,
-              {
-                backgroundColor:
-                  inputText.trim() && !isStreaming
-                    ? colors.primary
-                    : colors.muted,
-              },
-            ]}
             onPress={() => {
               handleSend(inputText);
               inputRef.current?.focus();
             }}
             disabled={!inputText.trim() || isStreaming}
           >
-            {isStreaming ? (
-              <ActivityIndicator size="small" color={colors.mutedForeground} />
-            ) : (
-              <Feather
-                name="send"
-                size={18}
-                color={inputText.trim() ? "#FFFFFF" : colors.mutedForeground}
-              />
-            )}
+            <LinearGradient
+              colors={
+                inputText.trim() && !isStreaming
+                  ? [colors.primary, "#3A6650"]
+                  : [colors.muted, colors.muted]
+              }
+              style={{
+                width: 44,
+                height: 44,
+                borderRadius: 22,
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+            >
+              {isStreaming ? (
+                <ActivityIndicator size="small" color={colors.mutedForeground} />
+              ) : (
+                <Feather
+                  name="send"
+                  size={17}
+                  color={inputText.trim() ? "#FFFFFF" : colors.mutedForeground}
+                />
+              )}
+            </LinearGradient>
           </Pressable>
         </View>
       </KeyboardAvoidingView>

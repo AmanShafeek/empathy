@@ -29,23 +29,23 @@ const MICRO_MOMENTS = [
 ];
 
 const MOOD_OPTIONS = [
-  { value: 1, icon: "sad-outline", label: "Struggling" },
-  { value: 2, icon: "sad-outline", label: "Low" },
-  { value: 3, icon: "ellipsis-horizontal-outline", label: "Okay" },
-  { value: 4, icon: "happy-outline", label: "Good" },
-  { value: 5, icon: "happy-outline", label: "Great" },
+  { value: 1, color: "#C94040", label: "Struggling" },
+  { value: 2, color: "#D4783A", label: "Low" },
+  { value: 3, color: "#C8A030", label: "Okay" },
+  { value: 4, color: "#5B9E6E", label: "Good" },
+  { value: 5, color: "#3D7A56", label: "Great" },
 ] as const;
 
 function getGreeting(name: string) {
   const hour = new Date().getHours();
-  if (hour < 12) return `Good morning, ${name}`;
-  if (hour < 17) return `Good afternoon, ${name}`;
-  return `Good evening, ${name}`;
+  if (hour < 12) return `Good morning,\n${name}`;
+  if (hour < 17) return `Good afternoon,\n${name}`;
+  return `Good evening,\n${name}`;
 }
 
 function getMomentOfDay() {
   const day = new Date().getDay();
-  return MICRO_MOMENTS[day % MICRO_MOMENTS.length] ?? MICRO_MOMENTS[0];
+  return MICRO_MOMENTS[day % MICRO_MOMENTS.length] ?? MICRO_MOMENTS[0]!;
 }
 
 function formatDate() {
@@ -56,36 +56,31 @@ function formatDate() {
   });
 }
 
+function getInitial(name?: string | null) {
+  return name?.[0]?.toUpperCase() ?? "?";
+}
+
 export default function TodayScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const { profile, carePlan } = useApp();
-  const { todayLog, logCheckIn, hasCheckedInToday, burnoutScore } =
-    useBurnout();
+  const { todayLog, logCheckIn, hasCheckedInToday, burnoutScore } = useBurnout();
 
-  const [selectedMood, setSelectedMood] = useState<number>(
-    todayLog?.mood ?? 0
-  );
+  const [selectedMood, setSelectedMood] = useState<number>(todayLog?.mood ?? 0);
   const [checkinExpanded, setCheckinExpanded] = useState(!hasCheckedInToday);
   const [sleep, setSleep] = useState<number>(todayLog?.sleep ?? 0);
   const [stress, setStress] = useState<number>(todayLog?.stress ?? 0);
   const [energy, setEnergy] = useState<number>(todayLog?.energy ?? 0);
 
   const pendingTasks = carePlan.tasks.filter((t) => !t.done).slice(0, 3);
-  const pendingApts = carePlan.appointments
-    .filter((a) => !a.done)
-    .slice(0, 2);
+  const pendingApts = carePlan.appointments.filter((a) => !a.done).slice(0, 2);
   const microMoment = getMomentOfDay();
 
   const burnoutLevel =
     burnoutScore < 30 ? "Low" : burnoutScore < 60 ? "Moderate" : "High";
   const burnoutColor =
-    burnoutScore < 30
-      ? colors.success
-      : burnoutScore < 60
-        ? colors.warning
-        : colors.accent;
+    burnoutScore < 30 ? colors.success : burnoutScore < 60 ? colors.warning : colors.accent;
 
   async function handleCheckin() {
     if (!selectedMood || !sleep || !stress || !energy) return;
@@ -94,508 +89,721 @@ export default function TodayScreen() {
     setCheckinExpanded(false);
   }
 
-  const topPad =
-    Platform.OS === "web" ? 67 : insets.top;
-  const bottomPad =
-    Platform.OS === "web" ? 34 : insets.bottom;
-
-  const styles = StyleSheet.create({
-    container: { flex: 1, backgroundColor: colors.background },
-    scrollContent: {
-      paddingTop: topPad + 20,
-      paddingBottom: bottomPad + 100,
-      paddingHorizontal: 20,
-      gap: 16,
-    },
-    greeting: {
-      fontSize: 26,
-      fontWeight: "700" as const,
-      color: colors.foreground,
-      marginBottom: 2,
-    },
-    date: {
-      fontSize: 14,
-      color: colors.mutedForeground,
-      marginBottom: 4,
-    },
-    card: {
-      backgroundColor: colors.card,
-      borderRadius: colors.radius + 2,
-      padding: 20,
-      borderWidth: 1,
-      borderColor: colors.border,
-    },
-    cardTitle: {
-      fontSize: 13,
-      fontWeight: "600" as const,
-      color: colors.mutedForeground,
-      letterSpacing: 0.8,
-      textTransform: "uppercase" as const,
-      marginBottom: 14,
-    },
-    moodRow: {
-      flexDirection: "row",
-      justifyContent: "space-between",
-    },
-    moodBtn: {
-      alignItems: "center",
-      padding: 10,
-      borderRadius: 10,
-      flex: 1,
-    },
-    moodLabel: {
-      fontSize: 10,
-      marginTop: 4,
-      fontWeight: "500" as const,
-    },
-    scaleRow: {
-      flexDirection: "row",
-      gap: 6,
-      marginBottom: 14,
-    },
-    scaleBtn: {
-      flex: 1,
-      aspectRatio: 1,
-      borderRadius: 8,
-      alignItems: "center",
-      justifyContent: "center",
-    },
-    scaleBtnText: {
-      fontSize: 14,
-      fontWeight: "700" as const,
-    },
-    submitBtn: {
-      borderRadius: colors.radius,
-      paddingVertical: 14,
-      alignItems: "center",
-      marginTop: 8,
-    },
-    submitBtnText: {
-      color: "#FFFFFF",
-      fontWeight: "700" as const,
-      fontSize: 15,
-    },
-    taskRow: {
-      flexDirection: "row",
-      alignItems: "center",
-      paddingVertical: 10,
-      gap: 12,
-      borderBottomWidth: 1,
-      borderBottomColor: colors.border,
-    },
-    taskText: {
-      flex: 1,
-      fontSize: 15,
-      color: colors.foreground,
-    },
-    burnoutRing: {
-      flexDirection: "row",
-      alignItems: "center",
-      gap: 16,
-    },
-    burnoutScore: {
-      fontSize: 40,
-      fontWeight: "800" as const,
-    },
-    momentCard: {
-      borderRadius: colors.radius + 2,
-      padding: 22,
-      overflow: "hidden",
-    },
-    momentText: {
-      fontSize: 16,
-      fontWeight: "500" as const,
-      color: "#FFFFFF",
-      lineHeight: 24,
-    },
-    sectionHeader: {
-      flexDirection: "row",
-      alignItems: "center",
-      justifyContent: "space-between",
-      marginBottom: 4,
-    },
-    emptyText: {
-      fontSize: 14,
-      color: colors.mutedForeground,
-      textAlign: "center" as const,
-      paddingVertical: 16,
-    },
-    aptRow: {
-      flexDirection: "row",
-      alignItems: "flex-start",
-      gap: 12,
-      paddingVertical: 10,
-      borderBottomWidth: 1,
-      borderBottomColor: colors.border,
-    },
-    checkinDoneRow: {
-      flexDirection: "row",
-      alignItems: "center",
-      gap: 10,
-    },
-  });
+  const topPad = Platform.OS === "web" ? 0 : insets.top;
+  const bottomPad = Platform.OS === "web" ? 34 : insets.bottom;
 
   return (
-    <View style={styles.container}>
+    <View style={{ flex: 1, backgroundColor: colors.background }}>
       <ScrollView
-        contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
+        contentContainerStyle={{ paddingBottom: bottomPad + 96 }}
       >
-        <View>
-          <Text style={styles.greeting}>
-            {getGreeting(profile?.name ?? "there")}
-          </Text>
-          <Text style={styles.date}>{formatDate()}</Text>
-        </View>
-
-        {/* Micro moment */}
+        {/* ── Gradient Header ── */}
         <LinearGradient
-          colors={[colors.primary, colors.primary + "CC"]}
+          colors={[colors.primary, "#3A6650"]}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
-          style={styles.momentCard}
+          style={{
+            paddingTop: topPad + (Platform.OS === "web" ? 20 : 20),
+            paddingHorizontal: 22,
+            paddingBottom: 26,
+          }}
         >
-          <Text
+          <View
             style={{
-              fontSize: 10,
-              fontWeight: "700" as const,
-              color: "rgba(255,255,255,0.7)",
-              letterSpacing: 1,
-              textTransform: "uppercase" as const,
-              marginBottom: 8,
+              flexDirection: "row",
+              justifyContent: "space-between",
+              alignItems: "flex-start",
             }}
           >
-            A moment for you
-          </Text>
-          <Text style={styles.momentText}>{microMoment}</Text>
-        </LinearGradient>
-
-        {/* Daily Check-in */}
-        <View style={styles.card}>
-          <View style={styles.sectionHeader}>
-            <Text style={styles.cardTitle}>Daily Check-in</Text>
-            {hasCheckedInToday && (
-              <Pressable onPress={() => setCheckinExpanded(!checkinExpanded)}>
-                <Feather
-                  name={checkinExpanded ? "chevron-up" : "chevron-down"}
-                  size={18}
-                  color={colors.mutedForeground}
-                />
-              </Pressable>
-            )}
-          </View>
-
-          {hasCheckedInToday && !checkinExpanded ? (
-            <View style={styles.checkinDoneRow}>
-              <Ionicons
-                name="checkmark-circle"
-                size={22}
-                color={colors.primary}
-              />
-              <Text style={{ fontSize: 15, color: colors.foreground }}>
-                Check-in complete for today
-              </Text>
-            </View>
-          ) : (
-            <>
+            <View style={{ flex: 1, paddingRight: 12 }}>
               <Text
                 style={{
-                  fontSize: 14,
-                  color: colors.mutedForeground,
-                  marginBottom: 12,
+                  color: "rgba(255,255,255,0.75)",
+                  fontSize: 13,
+                  fontWeight: "500",
+                  marginBottom: 6,
                 }}
               >
-                How are you feeling?
+                {formatDate()}
               </Text>
-              <View style={styles.moodRow}>
-                {MOOD_OPTIONS.map((opt) => {
-                  const selected = selectedMood === opt.value;
-                  return (
-                    <Pressable
-                      key={opt.value}
-                      style={[
-                        styles.moodBtn,
-                        {
-                          backgroundColor: selected
-                            ? colors.primary + "20"
-                            : "transparent",
-                        },
-                      ]}
-                      onPress={() => {
-                        Haptics.selectionAsync();
-                        setSelectedMood(opt.value);
-                      }}
-                    >
-                      <Ionicons
-                        name={opt.icon as any}
-                        size={28}
-                        color={selected ? colors.primary : colors.mutedForeground}
-                      />
-                      <Text
-                        style={[
-                          styles.moodLabel,
-                          {
-                            color: selected
-                              ? colors.primary
-                              : colors.mutedForeground,
-                          },
-                        ]}
-                      >
-                        {opt.label}
-                      </Text>
-                    </Pressable>
-                  );
-                })}
-              </View>
+              <Text
+                style={{
+                  color: "#FFFFFF",
+                  fontSize: 27,
+                  fontWeight: "800",
+                  lineHeight: 34,
+                }}
+              >
+                {getGreeting(profile?.name ?? "there")}
+              </Text>
+            </View>
+            <View
+              style={{
+                width: 48,
+                height: 48,
+                borderRadius: 24,
+                backgroundColor: "rgba(255,255,255,0.22)",
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+            >
+              <Text
+                style={{
+                  color: "#FFFFFF",
+                  fontSize: 20,
+                  fontWeight: "800",
+                }}
+              >
+                {getInitial(profile?.name)}
+              </Text>
+            </View>
+          </View>
 
-              <View style={{ marginTop: 16 }}>
+          {/* Stat pills */}
+          <View style={{ flexDirection: "row", gap: 8, marginTop: 18, flexWrap: "wrap" }}>
+            <View
+              style={{
+                flexDirection: "row",
+                alignItems: "center",
+                gap: 6,
+                backgroundColor: "rgba(255,255,255,0.18)",
+                borderRadius: 20,
+                paddingHorizontal: 12,
+                paddingVertical: 6,
+              }}
+            >
+              <View
+                style={{
+                  width: 8,
+                  height: 8,
+                  borderRadius: 4,
+                  backgroundColor: burnoutScore === 0 ? "rgba(255,255,255,0.5)" : burnoutColor,
+                }}
+              />
+              <Text style={{ color: "#FFFFFF", fontSize: 12, fontWeight: "600" }}>
+                {burnoutScore === 0 ? "No data yet" : `${burnoutLevel} burnout risk`}
+              </Text>
+            </View>
+
+            {hasCheckedInToday && (
+              <View
+                style={{
+                  flexDirection: "row",
+                  alignItems: "center",
+                  gap: 6,
+                  backgroundColor: "rgba(255,255,255,0.18)",
+                  borderRadius: 20,
+                  paddingHorizontal: 12,
+                  paddingVertical: 6,
+                }}
+              >
+                <Ionicons name="checkmark-circle" size={13} color="#FFFFFF" />
+                <Text style={{ color: "#FFFFFF", fontSize: 12, fontWeight: "600" }}>
+                  Checked in today
+                </Text>
+              </View>
+            )}
+          </View>
+        </LinearGradient>
+
+        {/* ── Content ── */}
+        <View style={{ paddingHorizontal: 18, paddingTop: 18, gap: 14 }}>
+          {/* Micro moment */}
+          <View
+            style={{
+              borderRadius: colors.radius,
+              overflow: "hidden",
+            }}
+          >
+            <LinearGradient
+              colors={["#B86E54", "#9A5840"]}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={{ padding: 20 }}
+            >
+              <View
+                style={{
+                  flexDirection: "row",
+                  alignItems: "center",
+                  gap: 8,
+                  marginBottom: 10,
+                }}
+              >
+                <Ionicons name="leaf-outline" size={14} color="rgba(255,255,255,0.8)" />
+                <Text
+                  style={{
+                    fontSize: 11,
+                    fontWeight: "700",
+                    color: "rgba(255,255,255,0.8)",
+                    letterSpacing: 1.2,
+                    textTransform: "uppercase",
+                  }}
+                >
+                  A moment for you
+                </Text>
+              </View>
+              <Text
+                style={{
+                  fontSize: 16,
+                  fontWeight: "500",
+                  color: "#FFFFFF",
+                  lineHeight: 24,
+                  fontStyle: "italic",
+                }}
+              >
+                "{microMoment}"
+              </Text>
+            </LinearGradient>
+          </View>
+
+          {/* Daily Check-in card */}
+          <View style={cardStyle(colors)}>
+            <View style={cardHeaderStyle}>
+              <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+                <View
+                  style={{
+                    width: 28,
+                    height: 28,
+                    borderRadius: 8,
+                    backgroundColor: colors.primaryLight,
+                    alignItems: "center",
+                    justifyContent: "center",
+                  }}
+                >
+                  <Ionicons name="sunny-outline" size={15} color={colors.primary} />
+                </View>
+                <Text style={cardTitleStyle(colors)}>Daily Check-in</Text>
+              </View>
+              {hasCheckedInToday && (
+                <Pressable
+                  onPress={() => setCheckinExpanded(!checkinExpanded)}
+                  hitSlop={8}
+                  style={{
+                    paddingHorizontal: 10,
+                    paddingVertical: 4,
+                    borderRadius: 12,
+                    backgroundColor: colors.secondary,
+                  }}
+                >
+                  <Text style={{ fontSize: 12, color: colors.mutedForeground, fontWeight: "500" }}>
+                    {checkinExpanded ? "Collapse" : "Edit"}
+                  </Text>
+                </Pressable>
+              )}
+            </View>
+
+            {hasCheckedInToday && !checkinExpanded ? (
+              <View
+                style={{
+                  flexDirection: "row",
+                  alignItems: "center",
+                  gap: 10,
+                  paddingVertical: 4,
+                }}
+              >
+                <View
+                  style={{
+                    width: 36,
+                    height: 36,
+                    borderRadius: 18,
+                    backgroundColor: colors.primaryLight,
+                    alignItems: "center",
+                    justifyContent: "center",
+                  }}
+                >
+                  <Ionicons name="checkmark" size={18} color={colors.primary} />
+                </View>
+                <View>
+                  <Text style={{ fontSize: 15, fontWeight: "600", color: colors.foreground }}>
+                    All done for today
+                  </Text>
+                  <Text style={{ fontSize: 12, color: colors.mutedForeground, marginTop: 1 }}>
+                    Mood: {todayLog?.mood}/5 · Sleep: {todayLog?.sleep}/5
+                  </Text>
+                </View>
+              </View>
+            ) : (
+              <>
+                {/* Mood picker */}
+                <Text style={metricLabelStyle(colors)}>How are you feeling?</Text>
+                <View
+                  style={{
+                    flexDirection: "row",
+                    gap: 8,
+                    marginBottom: 20,
+                    justifyContent: "space-between",
+                  }}
+                >
+                  {MOOD_OPTIONS.map((opt) => {
+                    const sel = selectedMood === opt.value;
+                    return (
+                      <Pressable
+                        key={opt.value}
+                        onPress={() => {
+                          Haptics.selectionAsync();
+                          setSelectedMood(opt.value);
+                        }}
+                        style={{ alignItems: "center", flex: 1 }}
+                      >
+                        <View
+                          style={{
+                            width: 46,
+                            height: 46,
+                            borderRadius: 23,
+                            backgroundColor: sel ? opt.color : colors.secondary,
+                            alignItems: "center",
+                            justifyContent: "center",
+                            marginBottom: 5,
+                            borderWidth: sel ? 0 : 2,
+                            borderColor: sel ? "transparent" : colors.border,
+                          }}
+                        >
+                          <Text style={{ fontSize: 20 }}>
+                            {opt.value === 1
+                              ? "😔"
+                              : opt.value === 2
+                                ? "😕"
+                                : opt.value === 3
+                                  ? "😐"
+                                  : opt.value === 4
+                                    ? "🙂"
+                                    : "😊"}
+                          </Text>
+                        </View>
+                        <Text
+                          style={{
+                            fontSize: 10,
+                            fontWeight: sel ? "700" : "400",
+                            color: sel ? opt.color : colors.mutedForeground,
+                            textAlign: "center",
+                          }}
+                        >
+                          {opt.label}
+                        </Text>
+                      </Pressable>
+                    );
+                  })}
+                </View>
+
+                {/* Metric sliders */}
                 {(
                   [
                     {
                       label: "Sleep Quality",
                       value: sleep,
-                      set: setSleep,
-                      labels: ["Poor", "Low", "Fair", "Good", "Great"],
+                      setter: setSleep,
+                      low: "Poor",
+                      high: "Great",
                     },
                     {
                       label: "Stress Level",
                       value: stress,
-                      set: setStress,
-                      labels: ["None", "Low", "Medium", "High", "Very High"],
+                      setter: setStress,
+                      low: "None",
+                      high: "Very High",
                     },
                     {
                       label: "Energy Level",
                       value: energy,
-                      set: setEnergy,
-                      labels: ["Depleted", "Low", "Fair", "Good", "High"],
+                      setter: setEnergy,
+                      low: "Depleted",
+                      high: "High",
                     },
                   ] as const
-                ).map((metric) => (
-                  <View key={metric.label} style={{ marginBottom: 14 }}>
+                ).map((m) => (
+                  <MetricScale
+                    key={m.label}
+                    label={m.label}
+                    value={m.value}
+                    onChange={(v) => {
+                      Haptics.selectionAsync();
+                      m.setter(v as any);
+                    }}
+                    low={m.low}
+                    high={m.high}
+                    colors={colors}
+                  />
+                ))}
+
+                <Pressable
+                  onPress={handleCheckin}
+                  disabled={!selectedMood || !sleep || !stress || !energy}
+                >
+                  <LinearGradient
+                    colors={
+                      selectedMood && sleep && stress && energy
+                        ? [colors.primary, "#3A6650"]
+                        : [colors.muted, colors.muted]
+                    }
+                    start={{ x: 0, y: 0 }}
+                    end={{ x: 1, y: 0 }}
+                    style={{
+                      borderRadius: 12,
+                      paddingVertical: 14,
+                      alignItems: "center",
+                      marginTop: 6,
+                    }}
+                  >
                     <Text
                       style={{
-                        fontSize: 13,
-                        color: colors.mutedForeground,
-                        marginBottom: 6,
-                        fontWeight: "500" as const,
+                        fontSize: 15,
+                        fontWeight: "700",
+                        color:
+                          selectedMood && sleep && stress && energy
+                            ? "#FFFFFF"
+                            : colors.mutedForeground,
                       }}
                     >
-                      {metric.label}
+                      Save Check-in
                     </Text>
-                    <View style={styles.scaleRow}>
-                      {[1, 2, 3, 4, 5].map((v) => {
-                        const sel = metric.value === v;
-                        return (
-                          <Pressable
-                            key={v}
-                            style={[
-                              styles.scaleBtn,
-                              {
-                                backgroundColor: sel
-                                  ? colors.primary
-                                  : colors.secondary,
-                              },
-                            ]}
-                            onPress={() => {
-                              Haptics.selectionAsync();
-                              metric.set(v as any);
-                            }}
-                          >
-                            <Text
-                              style={[
-                                styles.scaleBtnText,
-                                {
-                                  color: sel
-                                    ? "#FFFFFF"
-                                    : colors.mutedForeground,
-                                },
-                              ]}
-                            >
-                              {v}
-                            </Text>
-                          </Pressable>
-                        );
-                      })}
+                  </LinearGradient>
+                </Pressable>
+              </>
+            )}
+          </View>
+
+          {/* Today's tasks */}
+          <View style={cardStyle(colors)}>
+            <View style={cardHeaderStyle}>
+              <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+                <View
+                  style={{
+                    width: 28,
+                    height: 28,
+                    borderRadius: 8,
+                    backgroundColor: colors.accent + "20",
+                    alignItems: "center",
+                    justifyContent: "center",
+                  }}
+                >
+                  <Feather name="clipboard" size={14} color={colors.accent} />
+                </View>
+                <Text style={cardTitleStyle(colors)}>Today's Focus</Text>
+              </View>
+              <Pressable onPress={() => router.push("/(tabs)/careplan")} hitSlop={8}>
+                <Text
+                  style={{
+                    fontSize: 12,
+                    color: colors.primary,
+                    fontWeight: "600",
+                  }}
+                >
+                  View all
+                </Text>
+              </Pressable>
+            </View>
+
+            {pendingApts.length === 0 && pendingTasks.length === 0 ? (
+              <View
+                style={{
+                  alignItems: "center",
+                  paddingVertical: 20,
+                  gap: 6,
+                }}
+              >
+                <Ionicons
+                  name="checkmark-done-circle-outline"
+                  size={32}
+                  color={colors.mutedForeground}
+                />
+                <Text style={{ fontSize: 14, color: colors.mutedForeground }}>
+                  Nothing pending. Nice work.
+                </Text>
+                <Pressable onPress={() => router.push("/(tabs)/careplan")}>
+                  <Text
+                    style={{
+                      fontSize: 13,
+                      color: colors.primary,
+                      fontWeight: "600",
+                      marginTop: 4,
+                    }}
+                  >
+                    Add to care plan
+                  </Text>
+                </Pressable>
+              </View>
+            ) : (
+              <View style={{ gap: 2 }}>
+                {pendingApts.map((apt, i) => (
+                  <View
+                    key={apt.id}
+                    style={{
+                      flexDirection: "row",
+                      alignItems: "center",
+                      gap: 12,
+                      paddingVertical: 10,
+                      borderBottomWidth: i < pendingApts.length + pendingTasks.length - 1 ? 1 : 0,
+                      borderBottomColor: colors.border,
+                    }}
+                  >
+                    <View
+                      style={{
+                        width: 32,
+                        height: 32,
+                        borderRadius: 8,
+                        backgroundColor: colors.accent + "18",
+                        alignItems: "center",
+                        justifyContent: "center",
+                      }}
+                    >
+                      <Feather name="calendar" size={15} color={colors.accent} />
+                    </View>
+                    <View style={{ flex: 1 }}>
+                      <Text style={{ fontSize: 14, fontWeight: "600", color: colors.foreground }}>
+                        {apt.title}
+                      </Text>
+                      {(apt.date || apt.time) && (
+                        <Text
+                          style={{
+                            fontSize: 12,
+                            color: colors.mutedForeground,
+                            marginTop: 1,
+                          }}
+                        >
+                          {[apt.date, apt.time].filter(Boolean).join(" at ")}
+                        </Text>
+                      )}
+                    </View>
+                  </View>
+                ))}
+                {pendingTasks.map((task, i) => (
+                  <View
+                    key={task.id}
+                    style={{
+                      flexDirection: "row",
+                      alignItems: "center",
+                      gap: 12,
+                      paddingVertical: 10,
+                      borderBottomWidth: i < pendingTasks.length - 1 ? 1 : 0,
+                      borderBottomColor: colors.border,
+                    }}
+                  >
+                    <View
+                      style={{
+                        width: 32,
+                        height: 32,
+                        borderRadius: 8,
+                        backgroundColor: colors.primaryLight,
+                        alignItems: "center",
+                        justifyContent: "center",
+                      }}
+                    >
+                      <Feather name="check-square" size={15} color={colors.primary} />
+                    </View>
+                    <Text
+                      style={{ flex: 1, fontSize: 14, fontWeight: "500", color: colors.foreground }}
+                    >
+                      {task.title}
+                    </Text>
+                    <View
+                      style={{
+                        paddingHorizontal: 7,
+                        paddingVertical: 2,
+                        borderRadius: 6,
+                        backgroundColor:
+                          task.priority === "high"
+                            ? colors.accent + "20"
+                            : task.priority === "medium"
+                              ? colors.warning + "20"
+                              : colors.primaryLight,
+                      }}
+                    >
+                      <Text
+                        style={{
+                          fontSize: 10,
+                          fontWeight: "700",
+                          color:
+                            task.priority === "high"
+                              ? colors.accent
+                              : task.priority === "medium"
+                                ? colors.warning
+                                : colors.primary,
+                          textTransform: "uppercase",
+                          letterSpacing: 0.4,
+                        }}
+                      >
+                        {task.priority}
+                      </Text>
                     </View>
                   </View>
                 ))}
               </View>
-
-              <Pressable
-                style={[
-                  styles.submitBtn,
-                  {
-                    backgroundColor:
-                      selectedMood && sleep && stress && energy
-                        ? colors.primary
-                        : colors.muted,
-                  },
-                ]}
-                onPress={handleCheckin}
-                disabled={!selectedMood || !sleep || !stress || !energy}
-              >
-                <Text
-                  style={[
-                    styles.submitBtnText,
-                    {
-                      color:
-                        selectedMood && sleep && stress && energy
-                          ? "#FFFFFF"
-                          : colors.mutedForeground,
-                    },
-                  ]}
-                >
-                  Save Check-in
-                </Text>
-              </Pressable>
-            </>
-          )}
-        </View>
-
-        {/* Burnout Overview */}
-        <View style={styles.card}>
-          <Text style={styles.cardTitle}>Burnout Risk</Text>
-          <View style={styles.burnoutRing}>
-            <View
-              style={{
-                width: 72,
-                height: 72,
-                borderRadius: 36,
-                borderWidth: 6,
-                borderColor: burnoutColor,
-                alignItems: "center",
-                justifyContent: "center",
-              }}
-            >
-              <Text style={[styles.burnoutScore, { color: burnoutColor }]}>
-                {burnoutScore}
-              </Text>
-            </View>
-            <View style={{ flex: 1 }}>
-              <Text
-                style={{
-                  fontSize: 18,
-                  fontWeight: "700" as const,
-                  color: burnoutColor,
-                  marginBottom: 4,
-                }}
-              >
-                {burnoutLevel} Risk
-              </Text>
-              <Text
-                style={{ fontSize: 13, color: colors.mutedForeground, lineHeight: 18 }}
-              >
-                {burnoutScore < 30
-                  ? "You're pacing yourself well. Keep it up."
-                  : burnoutScore < 60
-                    ? "Signs of strain are building. Make time for yourself."
-                    : "You need rest. Please reach out for support."}
-              </Text>
-            </View>
-          </View>
-        </View>
-
-        {/* Today's Tasks */}
-        <View style={styles.card}>
-          <View style={styles.sectionHeader}>
-            <Text style={styles.cardTitle}>Today's Focus</Text>
-            <Pressable onPress={() => router.push("/(tabs)/careplan")}>
-              <Text style={{ fontSize: 13, color: colors.primary, fontWeight: "600" as const }}>
-                View all
-              </Text>
-            </Pressable>
+            )}
           </View>
 
-          {pendingApts.length === 0 && pendingTasks.length === 0 ? (
-            <Text style={styles.emptyText}>
-              No pending items. Add some in Care Plan.
-            </Text>
-          ) : (
-            <>
-              {pendingApts.map((apt) => (
-                <View key={apt.id} style={styles.aptRow}>
-                  <Feather
-                    name="calendar"
-                    size={18}
-                    color={colors.accent}
-                  />
-                  <View style={{ flex: 1 }}>
-                    <Text style={styles.taskText}>{apt.title}</Text>
-                    <Text
-                      style={{ fontSize: 12, color: colors.mutedForeground }}
-                    >
-                      {apt.date}
-                      {apt.time ? ` at ${apt.time}` : ""}
-                    </Text>
-                  </View>
-                </View>
-              ))}
-              {pendingTasks.map((task) => (
-                <View key={task.id} style={styles.taskRow}>
-                  <Feather
-                    name="check-square"
-                    size={18}
-                    color={colors.primary}
-                  />
-                  <Text style={styles.taskText}>{task.title}</Text>
-                </View>
-              ))}
-            </>
-          )}
-        </View>
-
-        {/* AI Companion prompt */}
-        <Pressable
-          onPress={() => router.push("/(tabs)/support")}
-          style={[
-            styles.card,
-            {
-              flexDirection: "row",
-              alignItems: "center",
-              gap: 14,
-              borderColor: colors.primary + "40",
-              backgroundColor: colors.primary + "08",
-            },
-          ]}
-        >
-          <View
+          {/* AI companion prompt */}
+          <Pressable
+            onPress={() => router.push("/(tabs)/support")}
             style={{
-              width: 44,
-              height: 44,
-              borderRadius: 22,
-              backgroundColor: colors.primary + "20",
-              alignItems: "center",
-              justifyContent: "center",
+              borderRadius: colors.radius,
+              overflow: "hidden",
             }}
           >
-            <Ionicons
-              name="chatbubble-ellipses-outline"
-              size={22}
-              color={colors.primary}
-            />
-          </View>
-          <View style={{ flex: 1 }}>
-            <Text
+            <LinearGradient
+              colors={[colors.primaryLight, colors.primaryLight]}
               style={{
-                fontSize: 15,
-                fontWeight: "600" as const,
-                color: colors.foreground,
-                marginBottom: 2,
+                flexDirection: "row",
+                alignItems: "center",
+                gap: 14,
+                padding: 18,
+                borderWidth: 1.5,
+                borderColor: colors.primary + "40",
+                borderRadius: colors.radius,
               }}
             >
-              Talk to your companion
-            </Text>
-            <Text style={{ fontSize: 13, color: colors.mutedForeground }}>
-              Share how you're feeling. No judgment.
-            </Text>
-          </View>
-          <Feather
-            name="chevron-right"
-            size={18}
-            color={colors.mutedForeground}
-          />
-        </Pressable>
+              <View
+                style={{
+                  width: 46,
+                  height: 46,
+                  borderRadius: 23,
+                  backgroundColor: colors.primary + "25",
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                <Ionicons name="chatbubble-ellipses-outline" size={22} color={colors.primary} />
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text
+                  style={{
+                    fontSize: 15,
+                    fontWeight: "700",
+                    color: colors.primary,
+                    marginBottom: 2,
+                  }}
+                >
+                  Talk to your companion
+                </Text>
+                <Text style={{ fontSize: 13, color: colors.mutedForeground, lineHeight: 18 }}>
+                  Share how you're feeling. No judgment, always here.
+                </Text>
+              </View>
+              <Feather name="chevron-right" size={18} color={colors.primary} />
+            </LinearGradient>
+          </Pressable>
+        </View>
       </ScrollView>
     </View>
   );
+}
+
+function MetricScale({
+  label,
+  value,
+  onChange,
+  low,
+  high,
+  colors,
+}: {
+  label: string;
+  value: number;
+  onChange: (v: number) => void;
+  low: string;
+  high: string;
+  colors: ReturnType<typeof useColors>;
+}) {
+  return (
+    <View style={{ marginBottom: 16 }}>
+      <View
+        style={{
+          flexDirection: "row",
+          justifyContent: "space-between",
+          marginBottom: 8,
+        }}
+      >
+        <Text style={metricLabelStyle(colors)}>{label}</Text>
+        {value > 0 && (
+          <Text
+            style={{
+              fontSize: 12,
+              fontWeight: "700",
+              color: colors.primary,
+            }}
+          >
+            {value}/5
+          </Text>
+        )}
+      </View>
+      <View style={{ flexDirection: "row", gap: 5 }}>
+        {[1, 2, 3, 4, 5].map((v) => {
+          const sel = value === v;
+          const filled = value >= v;
+          return (
+            <Pressable
+              key={v}
+              onPress={() => onChange(v)}
+              style={{
+                flex: 1,
+                height: 38,
+                borderRadius: 9,
+                alignItems: "center",
+                justifyContent: "center",
+                backgroundColor: filled ? colors.primary + (sel ? "FF" : "50") : colors.secondary,
+                borderWidth: sel ? 0 : 1,
+                borderColor: filled ? "transparent" : colors.border,
+              }}
+            >
+              <Text
+                style={{
+                  fontSize: 13,
+                  fontWeight: "700",
+                  color: filled ? "#FFFFFF" : colors.mutedForeground,
+                }}
+              >
+                {v}
+              </Text>
+            </Pressable>
+          );
+        })}
+      </View>
+      <View
+        style={{
+          flexDirection: "row",
+          justifyContent: "space-between",
+          marginTop: 4,
+        }}
+      >
+        <Text style={{ fontSize: 10, color: colors.mutedForeground }}>{low}</Text>
+        <Text style={{ fontSize: 10, color: colors.mutedForeground }}>{high}</Text>
+      </View>
+    </View>
+  );
+}
+
+// Shared style helpers
+function cardStyle(colors: ReturnType<typeof useColors>) {
+  return {
+    backgroundColor: colors.card,
+    borderRadius: colors.radius,
+    padding: 18,
+    borderWidth: 1,
+    borderColor: colors.border,
+    gap: 0,
+  } as const;
+}
+
+const cardHeaderStyle = {
+  flexDirection: "row" as const,
+  alignItems: "center" as const,
+  justifyContent: "space-between" as const,
+  marginBottom: 14,
+};
+
+function cardTitleStyle(colors: ReturnType<typeof useColors>) {
+  return {
+    fontSize: 15,
+    fontWeight: "700" as const,
+    color: colors.foreground,
+  };
+}
+
+function metricLabelStyle(colors: ReturnType<typeof useColors>) {
+  return {
+    fontSize: 12,
+    fontWeight: "600" as const,
+    color: colors.mutedForeground,
+    letterSpacing: 0.3,
+    marginBottom: 0,
+  };
 }
